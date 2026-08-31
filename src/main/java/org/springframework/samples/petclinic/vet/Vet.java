@@ -71,4 +71,12 @@ public class Vet extends Person {
 		getSpecialtiesInternal().add(specialty);
 	}
 
+	public void setSpecialties(List<Specialty> specialties) {
+		Set<Specialty> specialtySet = getSpecialtiesInternal();
+		specialtySet.clear();
+		if (specialties != null) {
+			specialtySet.addAll(specialties);
+		}
+	}
+
 }

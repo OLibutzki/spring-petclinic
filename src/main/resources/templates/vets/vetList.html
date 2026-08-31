@@ -6,11 +6,22 @@
 
   <h2 th:text="#{vets}">Veterinarians</h2>
 
+  <div th:if="${message}" class="alert alert-success" id="success-message">
+    <span th:text="${message}"></span>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger" id="error-message">
+    <span th:text="${error}"></span>
+  </div>
+
+  <a class="btn btn-primary" th:href="@{/vets/new}" th:text="#{addVet}">Add Vet</a>
+
   <table id="vets" class="table table-striped">
     <thead>
       <tr>
         <th th:text="#{name}">Name</th>
         <th th:text="#{specialties}">Specialties</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -19,6 +30,14 @@
         <td>
           <span th:each="specialty : ${vet.specialties}" th:text="${specialty.name + ' '}" /> <span
             th:if="${vet.nrOfSpecialties == 0}" th:text="#{none}">none</span>
+        </td>
+        <td>
+          <a th:href="@{'/vets/' + ${vet.id} + '/edit'}" th:text="#{editVet}">Edit</a>
+          &nbsp;
+          <form th:action="@{'/vets/' + ${vet.id} + '/delete'}" method="post" style="display:inline"
+            th:attr="onsubmit=|return confirm('${#strings.escapeJavaScript(#messages.msg('deleteVetConfirm'))}');|">
+            <button type="submit" class="btn btn-link" style="padding:0;border:0;" th:text="#{deleteVet}">Delete</button>
+          </form>
         </td>
       </tr>
     </tbody>

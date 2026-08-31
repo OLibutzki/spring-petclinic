@@ -28,8 +28,11 @@ import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
+import org.springframework.samples.petclinic.vet.Vet;
 import org.springframework.samples.petclinic.vet.VetRepository;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.Collection;
 
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "logging.level.sql=DEBUG")
 public class PetClinicIntegrationTests {
@@ -47,6 +50,25 @@ public class PetClinicIntegrationTests {
 	void findAll() {
 		vets.findAll();
 		vets.findAll(); // served from cache
+	}
+
+	@Test
+	void savingAndDeletingAVetEvictsTheCache() {
+		int initialCount = vets.findAll().size(); // populates the cache
+
+		Vet newVet = new Vet();
+		newVet.setFirstName("Sam");
+		newVet.setLastName("Schultz");
+		vets.save(newVet); // must evict the cache, otherwise the next line sees stale
+							// data
+
+		Collection<Vet> afterSave = vets.findAll();
+		assertThat(afterSave).hasSize(initialCount + 1);
+		assertThat(afterSave).extracting(Vet::getLastName).contains("Schultz");
+
+		vets.delete(newVet); // must evict the cache again
+
+		assertThat(vets.findAll()).hasSize(initialCount);
 	}
 
 	@Test
